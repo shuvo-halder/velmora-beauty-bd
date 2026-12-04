@@ -8,6 +8,7 @@ import { useCart } from '../../hooks/useCart';
 import { RatingStars } from './RatingStars';
 import { trackGA4SelectItem } from '../../utils/analytics';
 import { formatPrice } from '../../utils/formatters';
+import { isValidImageUrl } from '../../utils/imageUtils';
 import { getDiscountInfo } from '../../utils/discount';
 import { DiscountBadge } from './DiscountBadge';
 import { Heart, Eye, ShoppingCart, Sparkles, Zap, Loader2 } from 'lucide-react';
@@ -43,7 +44,16 @@ export const ProductCard = React.memo(({
   const discountInfo = getDiscountInfo(product);
 
   const inWishlist = isInWishlist(product.id);
-  const secondImage = product.images[1] || product.images[0];
+  const secondImage = isValidImageUrl(product.images[1]) && product.images[1] !== product.images[0]
+    ? product.images[1]
+    : null;
+  const [loadedSecondImage, setLoadedSecondImage] = React.useState<string | null>(null);
+  const secondImageFailed = React.useRef(false);
+
+  React.useEffect(() => {
+    secondImageFailed.current = false;
+    setLoadedSecondImage(null);
+  }, [secondImage]);
 
   const [isLocalAdding, setIsLocalAdding] = React.useState(false);
 
@@ -195,17 +205,28 @@ export const ProductCard = React.memo(({
           fill
           fallbackType="product"
           fallbackLabel={product.name}
-          className="w-full h-full object-cover transition-opacity duration-300 group-hover/img:opacity-0" 
+          className="w-full h-full object-cover transition-transform duration-300 group-hover/img:scale-105"
         />
         {secondImage && (
-          <SmartImage 
-            src={secondImage} 
-            alt={product.name} 
-            fill
-            fallbackType="product"
-            fallbackLabel={product.name}
-            className="w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/img:opacity-100 group-hover/img:scale-105" 
-          />
+          <div className={`absolute inset-0 transition-opacity duration-300 ${
+            loadedSecondImage === secondImage ? 'opacity-0 group-hover/img:opacity-100' : 'opacity-0'
+          }`}>
+            <SmartImage
+              src={secondImage}
+              alt={product.name}
+              fill
+              fallbackType="product"
+              fallbackLabel={product.name}
+              onLoad={() => {
+                if (!secondImageFailed.current) setLoadedSecondImage(secondImage);
+              }}
+              onError={() => {
+                secondImageFailed.current = true;
+                setLoadedSecondImage(null);
+              }}
+              className="w-full h-full object-cover transition-transform duration-300 group-hover/img:scale-105"
+            />
+          </div>
         )}
 
         {/* Quick View Hover Trigger */}

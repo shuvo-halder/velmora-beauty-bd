@@ -72,7 +72,7 @@ export const settingsService = {
         const unwrapped = unwrapApiResponse<any>(res);
 
         if (unwrapped.status === 'error' || !unwrapped.data) {
-          return { status: 'success', message: null, data: DEFAULT_SETTINGS };
+          return { status: 'error', message: unwrapped.message || 'Failed to fetch public settings', data: DEFAULT_SETTINGS };
         }
 
         const raw = unwrapped.data;
@@ -278,7 +278,7 @@ export const settingsService = {
         return { status: 'success', message: null, data: settings };
       } catch {
         return {
-          status: 'success', message: null, data: DEFAULT_SETTINGS
+          status: 'error', message: 'Failed to fetch public settings', data: DEFAULT_SETTINGS
         };
       } finally {
         inFlightSettingsPromise = null;

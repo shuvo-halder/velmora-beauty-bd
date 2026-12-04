@@ -16,7 +16,7 @@ export const FAQPage: React.FC = () => {
   useEffect(() => {
     storefrontApi.getFAQs()
       .then(data => {
-        setFaqs(data.filter(faq => !/^products?(?: faqs?)?$/i.test(faq.category?.name?.trim() || '')));
+        setFaqs(data);
         setIsLoading(false);
       })
       .catch(err => {

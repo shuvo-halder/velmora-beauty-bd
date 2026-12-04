@@ -54,11 +54,6 @@ function sanitizeSocialUrl(url: string | undefined): string | null {
 
 export const Footer: React.FC = () => {
   const { publicSettings } = useStorefront();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const socialPlatforms = [
     { id: 'facebook', label: 'Facebook', url: publicSettings?.socialLinks?.facebook, Icon: Facebook },
@@ -136,7 +131,7 @@ export const Footer: React.FC = () => {
             </div>
 
             {/* Social Media Icons */}
-            {mounted && activeSocialLinks.length > 0 && (
+            {activeSocialLinks.length > 0 && (
               <div className="flex justify-center lg:justify-start shrink-0 pt-2 lg:pt-2 w-full">
                 <div className="flex flex-row flex-nowrap items-center justify-center lg:justify-start gap-6 sm:gap-7 lg:gap-5">
                   {activeSocialLinks.map((social) => (

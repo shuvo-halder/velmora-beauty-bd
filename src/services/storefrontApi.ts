@@ -56,6 +56,7 @@ export const storefrontApi = {
   // SETTINGS
   getPublicSettings: async (): Promise<PublicSettings> => {
     const res = await settingsService.getPublicSettings();
+    if (res.status === 'error') throw new Error(res.message || 'Failed to fetch public settings');
     if (res.data) return res.data;
     throw new Error(res.message || 'Failed to fetch public settings');
   },

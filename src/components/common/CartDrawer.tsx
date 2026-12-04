@@ -32,7 +32,6 @@ export const CartDrawer: React.FC = () => {
     updateCartQuantity,
     removeCartItem,
     clearCart,
-    availableCoupons,
     applyCoupon,
     isApplyingCoupon,
     applyCouponError,
@@ -216,7 +215,8 @@ export const CartDrawer: React.FC = () => {
                 <div className="relative flex-1">
                   <input
                     type="text"
-                    placeholder="e.g. MONSOON-5"
+                    placeholder="Enter coupon code"
+                    aria-label="Coupon code"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
                     className="w-full py-2 pl-8 pr-3 bg-white border border-champagne/50 rounded-lg text-xs uppercase placeholder:normal-case font-medium text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
@@ -231,27 +231,6 @@ export const CartDrawer: React.FC = () => {
                   {isApplyingCoupon ? <Loader2 size={13} className="animate-spin" /> : 'Apply'}
                 </button>
               </div>
-
-              {availableCoupons && availableCoupons.length > 0 && !cart.appliedCoupon && (
-                <div className="pt-1">
-                  <div className="flex flex-wrap gap-1">
-                    {availableCoupons.map((c) => (
-                      <button
-                        key={c.code}
-                        type="button"
-                        onClick={() => {
-                          setCouponInput(c.code);
-                          applyCoupon(c.code);
-                        }}
-                        className="inline-flex items-center gap-1 text-[10px] font-semibold bg-[#F3F4F6] hover:bg-[#E5E7EB] text-ink px-1.5 py-0.5 rounded border border-champagne/50 cursor-pointer"
-                      >
-                        <Tag size={9} className="text-primary" />
-                        {c.code}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {applyCouponError && (
                 <p className="text-[11px] text-[#DC2626] font-medium">{(applyCouponError as any).message || 'Invalid coupon'}</p>

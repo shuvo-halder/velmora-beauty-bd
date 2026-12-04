@@ -10,8 +10,6 @@ import {
   Facebook,
   Instagram,
   Youtube,
-  Linkedin,
-  X,
 } from 'lucide-react';
 
 // Custom crisp SVG for TikTok
@@ -65,6 +63,7 @@ export const Footer: React.FC = () => {
   const socialPlatforms = [
     { id: 'facebook', label: 'Facebook', url: publicSettings?.socialLinks?.facebook, Icon: Facebook },
     { id: 'instagram', label: 'Instagram', url: publicSettings?.socialLinks?.instagram, Icon: Instagram },
+    { id: 'youtube', label: 'YouTube', url: publicSettings?.socialLinks?.youtube, Icon: Youtube },
     { id: 'tiktok', label: 'TikTok', url: publicSettings?.socialLinks?.tiktok, Icon: TikTokIcon },
     { id: 'whatsapp', label: 'WhatsApp', url: publicSettings?.socialLinks?.whatsapp, Icon: WhatsAppIcon },
   ];

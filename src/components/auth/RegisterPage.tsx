@@ -216,13 +216,14 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center mb-6">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-sage/30 mb-4 border border-primary/20">
-          <ShieldCheck size={24} className="text-primary" />
+    <div className="customer-auth-page min-h-[calc(100vh-8rem)] bg-bg flex flex-col justify-center py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-lg text-center mb-7">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-light mb-4 border border-primary/15 shadow-xs">
+          <ShieldCheck size={26} className="text-primary" />
         </div>
-        <h1 className="text-2xl font-bold text-ink">Create an Account</h1>
-        <p className="mt-1 text-xs text-muted">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary mb-2">Join our community</p>
+        <h1 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">Create your account</h1>
+        <p className="mt-2 text-sm text-muted">
           Already have an account?{' '}
           <Link
             href={`/login${redirectTarget !== '/account' ? `?redirect=${encodeURIComponent(redirectTarget)}` : ''}`}
@@ -233,8 +234,12 @@ export const RegisterPage: React.FC = () => {
         </p>
       </div>
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-lg">
-        <div className="bg-white py-8 px-6 sm:px-8 shadow-xs rounded-xl border border-champagne/50">
+      <div className="mx-auto w-full max-w-lg">
+        <div className="customer-auth-card bg-white p-6 sm:p-8 shadow-lg shadow-ink/5 rounded-2xl sm:rounded-3xl border border-champagne/50">
+          <div className="mb-6">
+            <h2 className="text-lg font-bold text-ink">Your details</h2>
+            <p className="text-sm text-muted mt-1">A few details to make checkout and order tracking easier.</p>
+          </div>
           
           {/* Registration Method Switcher - Mobile OTP registration is temporarily disabled until backend SMS integration is available */}
           {/*

@@ -130,6 +130,31 @@
 }
 
 @layer components {
+  .customer-auth-page {
+    background-image: radial-gradient(circle at 50% 0%, rgba(181, 202, 176, 0.3), transparent 38%);
+  }
+
+  .customer-auth-card input:not([type="checkbox"]) {
+    min-height: 2.875rem;
+    font-size: 0.875rem;
+    border-color: var(--color-champagne);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .customer-auth-card input:not([type="checkbox"]):focus-visible {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(49, 91, 70, 0.12);
+  }
+
+  .customer-auth-card label {
+    font-size: 0.8125rem;
+  }
+
+  .customer-auth-card button[type="submit"] {
+    min-height: 3rem;
+    font-size: 0.875rem;
+  }
+
   .container-vyzobd {
     @apply w-full max-w-[var(--max-width-container)] mx-auto px-4 md:px-6 lg:px-8;
   }

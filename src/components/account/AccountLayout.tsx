@@ -94,14 +94,14 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children, activeTa
 
   return (
     <ProtectedRoute>
-      <div className="bg-bg min-h-screen pt-4 sm:pt-6 lg:pt-20 pb-12 sm:pb-16">
+      <div className="bg-bg min-h-screen pt-4 sm:pt-6 lg:pt-10 pb-12 sm:pb-16">
         <div className="container-vyzobd px-4 sm:px-6 lg:px-8">
           
           {/* Mobile Customer Account Card */}
           <div className="lg:hidden mb-3 sm:mb-4">
-            <div className="bg-white rounded-xl p-3.5 sm:p-4 border border-champagne/50 shadow-xs flex items-center justify-between">
+            <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-champagne/50 shadow-xs flex items-center justify-between">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center font-bold text-sm overflow-hidden flex-shrink-0 relative">
+                <div className="w-11 h-11 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm overflow-hidden flex-shrink-0 relative">
                   {avatarUrl ? (
                     <SmartImage 
                       src={avatarUrl} 
@@ -116,7 +116,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children, activeTa
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-bold text-ink truncate">{displayName}</div>
-                  <div className="text-xs text-gray-500 truncate">{activeUser?.email || activeUser?.phone || 'Account Member'}</div>
+                  <div className="text-xs text-muted truncate">{activeUser?.email || activeUser?.phone || 'Account Member'}</div>
                 </div>
               </div>
               <button
@@ -141,7 +141,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children, activeTa
                     href={tab.href}
                     className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors shrink-0 ${
                       isActive
-                        ? 'bg-ink text-white shadow-xs'
+                        ? 'bg-primary text-white shadow-xs'
                         : 'bg-bg-alt text-ink/80 hover:bg-bg-alt/80 border border-champagne/40'
                     }`}
                   >
@@ -157,7 +157,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children, activeTa
                 onClick={() => setIsMobileNavOpen(true)}
                 className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
                   isMoreActive
-                    ? 'bg-ink text-white shadow-xs'
+                    ? 'bg-primary text-white shadow-xs'
                     : 'bg-bg-alt text-ink/80 hover:bg-bg-alt/80 border border-champagne/40'
                 }`}
                 aria-label="More navigation items"
@@ -208,7 +208,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children, activeTa
                         onClick={() => setIsMobileNavOpen(false)}
                         className={`min-h-[44px] flex items-center justify-between px-3.5 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
                           isActive
-                            ? 'bg-ink text-white shadow-xs'
+                            ? 'bg-primary text-white shadow-xs'
                             : 'bg-gray-50 text-ink hover:bg-gray-100 border border-champagne/40'
                         }`}
                       >
@@ -246,10 +246,10 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children, activeTa
 
             {/* Desktop Sidebar */}
             <div className="hidden lg:block lg:col-span-3">
-              <div className="bg-white rounded-xl shadow-xs border border-champagne/50 overflow-hidden sticky top-28">
+              <div className="bg-white rounded-2xl shadow-xs border border-champagne/50 overflow-hidden sticky top-28">
                 
                 {/* User Identity Header */}
-                <div className="p-6 bg-ink text-white relative overflow-hidden">
+                <div className="p-6 bg-primary text-white relative overflow-hidden">
                   <div className="relative z-10">
                     <div className="flex items-center gap-3.5 mb-3">
                       <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center border border-white/20 relative overflow-hidden flex-shrink-0">
@@ -268,14 +268,14 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children, activeTa
                       <div className="min-w-0">
                         <h3 className="font-bold text-base text-white truncate">{displayName}</h3>
                         <div className="flex items-center gap-1.5 text-xs mt-0.5">
-                          <ShieldCheck size={14} className="text-primary" />
+                          <ShieldCheck size={14} className="text-sage" />
                           <span className="text-[11px] font-medium text-gray-300">
                             {activeUser?.phoneVerified || activeUser?.emailVerified ? 'Verified Account' : 'Customer Account'}
                           </span>
                         </div>
                       </div>
                     </div>
-                    <div className="text-xs text-gray-400 font-medium truncate">{activeUser?.email || activeUser?.phone || 'customer@example.com'}</div>
+                    <div className="text-xs text-white/75 font-medium truncate">{activeUser?.email || activeUser?.phone || 'Customer Account'}</div>
                   </div>
                 </div>
 
@@ -294,12 +294,12 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children, activeTa
                           className={`
                             w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors group
                             ${isActive 
-                              ? 'bg-sage/30 text-primary' 
-                              : 'text-gray-600 hover:bg-gray-50 hover:text-ink'}
+                              ? 'bg-primary-light text-primary'
+                              : 'text-muted hover:bg-bg hover:text-ink'}
                           `}
                         >
                           <div className="flex items-center gap-3">
-                            <Icon size={17} className={isActive ? 'text-primary' : 'text-gray-400 group-hover:text-gray-600'} />
+                            <Icon size={17} className={isActive ? 'text-primary' : 'text-taupe group-hover:text-primary'} />
                             <span>{item.label}</span>
                           </div>
                           <div className="flex items-center gap-2">
@@ -333,10 +333,10 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children, activeTa
                   </div>
                 </nav>
 
-                <div className="px-5 py-3 bg-gray-50 border-t border-champagne/40 flex items-center justify-between text-xs text-gray-500 font-medium">
+                <div className="px-5 py-3 bg-primary-light/50 border-t border-champagne/40 flex items-center justify-between text-xs text-muted font-medium">
                   <div className="flex items-center gap-2">
                     <Sparkles size={14} className="text-primary" />
-                    <span className="text-[11px] text-gray-600">{siteName} Customer Portal</span>
+                    <span className="text-[11px] text-muted">{siteName} Customer Portal</span>
                   </div>
                 </div>
               </div>

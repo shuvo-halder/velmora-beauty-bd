@@ -259,14 +259,14 @@ export const SearchPageView: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Search Header Banner */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-champagne/50 shadow-xs mb-8">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 lg:p-6 border border-champagne/50 shadow-xs mb-6">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage/30 text-primary text-xs font-bold uppercase tracking-wider mb-3">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-primary-light text-primary text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-2 border border-primary/15">
               <Sparkles size={14} />
               <span>Catalog Search Engine</span>
             </div>
             
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-ink tracking-tight mb-2">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-ink tracking-tight leading-tight mb-1">
               {searchQuery ? (
                 <>Search results for <span className="text-primary">"{searchQuery}"</span></>
               ) : (
@@ -274,11 +274,11 @@ export const SearchPageView: React.FC = () => {
               )}
             </h1>
             
-            <p className="text-sm text-slate-500 mb-6">
+            <p className="text-xs sm:text-sm text-muted mb-4">
               {isLoading ? (
                 <span>Searching products across all categories...</span>
               ) : (
-                <span>Found <strong className="text-slate-900 font-extrabold">{totalProducts}</strong> products matching your query and filters.</span>
+                <span>Found <strong className="text-ink font-bold">{totalProducts}</strong> products matching your query and filters.</span>
               )}
             </p>
 
@@ -317,7 +317,7 @@ export const SearchPageView: React.FC = () => {
 
           {/* Search History Pills Bar */}
           {searchHistory.length > 0 && (
-            <div className="mt-6 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-4 pt-4 border-t border-champagne/50 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                   <History size={13} className="text-primary" />

@@ -59,22 +59,12 @@ export const PromotionalPopup: React.FC = () => {
 
         if (eligible.length === 0) return;
 
-        // Select the first unseen popup using sessionStorage
-        const unseenPopup = eligible.find((p) => {
-          try {
-            return !sessionStorage.getItem(`popup_seen_${p.id}`);
-          } catch {
-            return true;
-          }
-        });
-
-        if (!unseenPopup) return;
-
-        setActivePopup(unseenPopup);
+        const popup = eligible[0];
+        setActivePopup(popup);
 
         // Determine delay (default 3 seconds if missing/null/invalid)
-        const delayInSec = typeof unseenPopup.delaySeconds === 'number' && unseenPopup.delaySeconds >= 0
-          ? unseenPopup.delaySeconds
+        const delayInSec = typeof popup.delaySeconds === 'number' && popup.delaySeconds >= 0
+          ? popup.delaySeconds
           : 3;
 
         timer = setTimeout(() => {
@@ -115,13 +105,6 @@ export const PromotionalPopup: React.FC = () => {
   }, [isOpen]);
 
   const handleClose = () => {
-    if (activePopup) {
-      try {
-        sessionStorage.setItem(`popup_seen_${activePopup.id}`, 'true');
-      } catch {
-        // ignore sessionStorage errors
-      }
-    }
     setIsOpen(false);
   };
 

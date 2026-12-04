@@ -49,21 +49,21 @@ export const CategoriesIndexView: React.FC = () => {
         </nav>
 
         {/* Header Banner */}
-        <div className="bg-slate-900 text-white rounded-2xl sm:rounded-3xl p-6 sm:p-10 mb-8 relative overflow-hidden border border-slate-800 shadow-lg">
-          <div className="relative z-10 max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 text-primary-light text-xs font-bold uppercase tracking-wider border border-primary/30">
+        <div className="bg-white text-ink rounded-xl sm:rounded-2xl p-4 sm:p-5 lg:p-6 mb-6 relative overflow-hidden border border-champagne/50 shadow-xs">
+          <div className="relative z-10 max-w-2xl space-y-2">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-primary-light text-primary text-[10px] sm:text-xs font-bold uppercase tracking-wider border border-primary/15">
               <Layers size={14} />
               Store Catalog
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight leading-tight">
               Product Categories & Departments
             </h1>
-            <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-normal">
+            <p className="text-muted text-xs sm:text-sm leading-relaxed font-normal">
               Explore our verified collections organized by precision departments and subcategories.
             </p>
           </div>
-          <div className="absolute right-[-40px] bottom-[-40px] opacity-10 pointer-events-none">
-            <Grid size={300} />
+          <div className="absolute right-[-30px] bottom-[-30px] text-primary opacity-5 pointer-events-none">
+            <Grid size={200} />
           </div>
         </div>
 

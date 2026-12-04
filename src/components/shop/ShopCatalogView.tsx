@@ -252,20 +252,20 @@ export const ShopCatalogView: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Catalog Banner / Header */}
-        <div className="mb-6 bg-white border border-champagne/50 rounded-xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="mb-5 bg-white border border-champagne/50 rounded-xl p-4 sm:p-5 lg:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
           <div>
-            <div className="text-xs font-bold text-primary uppercase tracking-wider mb-1 flex items-center gap-1.5">
+            <div className="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-wider mb-1 flex items-center gap-1.5">
               <Sparkles size={14} />
               <span>Official Store Catalog</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-ink tracking-tight leading-tight">
               {activeCategoryObj 
                 ? activeCategoryObj.name 
                 : activeBrandObj 
                   ? activeBrandObj.name 
                   : 'All Products'}
             </h1>
-            <div className="text-xs sm:text-sm text-[#374151] mt-1 max-w-xl font-normal leading-relaxed">
+            <div className="text-xs sm:text-sm text-muted mt-1 max-w-xl font-normal leading-relaxed">
               {activeCategoryObj && hasRichTextContent(activeCategoryObj.description) ? (
                 <RichTextRenderer content={activeCategoryObj.description} />
               ) : activeBrandObj && hasRichTextContent(activeBrandObj.description) ? (
@@ -278,9 +278,9 @@ export const ShopCatalogView: React.FC = () => {
             </div>
           </div>
 
-          <div className="text-right">
+          <div className="text-left md:text-right md:shrink-0">
             <span className="text-[11px] font-bold text-muted uppercase tracking-wider block">Catalog Range</span>
-            <div className="text-xl sm:text-2xl font-bold text-ink font-mono">
+            <div className="text-base sm:text-lg font-bold text-ink font-mono">
               {totalCount > 0 ? `${startIndex}–${endIndex} of ${totalCount}` : '0 Items'}
             </div>
           </div>

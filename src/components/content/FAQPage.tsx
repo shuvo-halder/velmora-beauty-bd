@@ -1,13 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useStorefront } from '../../context/StorefrontContext';
+import Link from 'next/link';
 import { storefrontApi } from '../../services/storefrontApi';
 import { HelpCircle, ChevronDown, ChevronUp, Search, MessageCircle } from 'lucide-react';
 import { RichTextRenderer } from '../common/RichTextRenderer';
 
 export const FAQPage: React.FC = () => {
-  const { navigateTo } = useStorefront();
   const [faqs, setFaqs] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -17,7 +16,7 @@ export const FAQPage: React.FC = () => {
   useEffect(() => {
     storefrontApi.getFAQs()
       .then(data => {
-        setFaqs(data);
+        setFaqs(data.filter(faq => !/^products?(?: faqs?)?$/i.test(faq.category?.name?.trim() || '')));
         setIsLoading(false);
       })
       .catch(err => {
@@ -157,12 +156,12 @@ export const FAQPage: React.FC = () => {
             <p className="text-gray-300 font-medium max-w-sm mx-auto">Our support team is available to help with any product or order questions.</p>
           </div>
           <div className="pt-4">
-            <button 
-              onClick={() => navigateTo('cms-page', { cmsPageType: 'contact-us' })}
-              className="px-8 py-4 bg-white text-ink font-black rounded-2xl uppercase tracking-widest text-xs hover:bg-primary hover:text-white transition-all transform hover:scale-105"
+            <Link
+              href="/pages/contact"
+              className="inline-flex items-center justify-center px-8 py-4 bg-white text-ink font-black rounded-2xl uppercase tracking-widest text-xs hover:bg-primary hover:text-white transition-all transform hover:scale-105"
             >
               Contact Support Team
-            </button>
+            </Link>
           </div>
         </div>
 

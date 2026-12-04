@@ -1054,7 +1054,7 @@ export const OrderDetailsPage: React.FC = () => {
                 Our support team is available 24/7 for delivery inquiries, order edits, or return requests.
               </p>
               <Link
-                href="/contact"
+                href="/pages/contact"
                 className="w-full py-2 bg-white text-ink text-center font-semibold text-xs rounded-lg hover:bg-gray-100 transition-colors inline-block"
               >
                 Contact Support

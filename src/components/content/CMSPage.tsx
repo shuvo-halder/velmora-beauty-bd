@@ -12,13 +12,12 @@ import { RichTextRenderer } from '../common/RichTextRenderer';
 
 export const CMSPage: React.FC = () => {
   const routeParams = useParams();
-  const { viewParams, navigateTo, addToast } = useStorefront();
+  const { viewParams, navigateTo, addToast, publicSettings } = useStorefront();
   const slug = (routeParams?.slug as string) || viewParams.cmsPageType || 'about-us';
   
   const [page, setPage] = useState<CMSPageType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     setIsLoading(true);
@@ -30,18 +29,15 @@ export const CMSPage: React.FC = () => {
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    addToast({ 
-      title: 'Message Sent!', 
-      description: 'Our support team will respond within 2 hours.', 
-      type: 'success' 
-    });
-    setContactForm({ name: '', email: '', message: '' });
-    setIsSubmitting(false);
+    const supportEmail = publicSettings?.supportEmail || publicSettings?.store?.supportEmail;
+    if (!supportEmail) {
+      addToast({ title: 'Support unavailable', description: 'Please use the support contact details shown on this page.', type: 'error' });
+      return;
+    }
+    const subject = encodeURIComponent(`Support request from ${contactForm.name}`);
+    const body = encodeURIComponent(`${contactForm.message}\n\nFrom: ${contactForm.name} <${contactForm.email}>`);
+    window.location.href = `mailto:${supportEmail}?subject=${subject}&body=${body}`;
+    addToast({ title: 'Email app opened', description: 'Please send the message from your email app.', type: 'info' });
   };
 
   if (isLoading) {
@@ -103,7 +99,7 @@ export const CMSPage: React.FC = () => {
                 <div className="bg-bg-alt/70 rounded-[32px] border border-champagne/40 p-8 sm:p-12 space-y-8">
                   <div className="space-y-2 text-center">
                     <h2 className="text-2xl font-black text-slate-900">Direct Support Line</h2>
-                    <p className="text-sm text-slate-500 font-medium">Have a question or feedback? Send us a message.</p>
+                    <p className="text-sm text-slate-500 font-medium">Have a question or feedback? Prepare an email for our support team.</p>
                   </div>
 
                   <form onSubmit={handleContactSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -146,17 +142,10 @@ export const CMSPage: React.FC = () => {
                     <div className="sm:col-span-2 pt-4">
                       <button
                         type="submit"
-                        disabled={isSubmitting}
-                        className="w-full py-5 bg-slate-900 text-white font-black rounded-2xl flex items-center justify-center gap-3 hover:bg-primary transition-all shadow-xl shadow-slate-900/10 disabled:opacity-50 disabled:cursor-not-allowed group"
+                        className="w-full py-5 bg-slate-900 text-white font-black rounded-2xl flex items-center justify-center gap-3 hover:bg-primary transition-all shadow-xl shadow-slate-900/10 group"
                       >
-                        {isSubmitting ? (
-                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                        ) : (
-                          <>
-                            <Send size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                            <span className="uppercase tracking-widest text-sm">Send Message</span>
-                          </>
-                        )}
+                        <Send size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                        <span className="uppercase tracking-widest text-sm">Open Email App</span>
                       </button>
                     </div>
                   </form>

@@ -204,9 +204,6 @@ export const ProfilePage: React.FC = () => {
       } else {
         payload.avatarUrl = '';
       }
-      if (formData.phone !== undefined) {
-        payload.phone = formData.phone.trim();
-      }
 
       const res = await customerService.updateProfile(payload);
       if (res.status === 'error' || !res.data?.profile) {
@@ -560,17 +557,15 @@ export const ProfilePage: React.FC = () => {
                   </p>
                 </div>
 
-                {/* Phone (Editable) */}
+                {/* Phone changes require the dedicated verification flow. */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="block text-xs font-semibold text-gray-700">
-                      Phone Number {isEditMode && <span className="text-primary">*</span>}
+                      Phone Number
                     </label>
-                    {!isEditMode && (
-                      <span className="text-[10px] text-gray-400 flex items-center gap-1 font-medium">
-                        <Lock size={11} /> Read-only
-                      </span>
-                    )}
+                    <span className="text-[10px] text-gray-400 flex items-center gap-1 font-medium">
+                      <Lock size={11} /> Read-only
+                    </span>
                   </div>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
@@ -578,7 +573,7 @@ export const ProfilePage: React.FC = () => {
                     </div>
                     <input
                       type="text"
-                      disabled={!isEditMode || updateMutation.isPending}
+                      disabled
                       {...register('phone')}
                       className={`block w-full pl-10 pr-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors ${
                         isEditMode 
@@ -592,7 +587,7 @@ export const ProfilePage: React.FC = () => {
                     <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.phone.message}</p>
                   )}
                   <p className="text-[11px] text-gray-400 mt-1 font-medium">
-                    Mobile number used for SMS notifications and orders.
+                    Contact support to change your verified mobile number.
                   </p>
                 </div>
 

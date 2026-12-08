@@ -157,7 +157,7 @@ export const customerService = {
     try {
       const currentPassword = payload.currentPassword || payload.oldPassword || '';
       const newPassword = payload.newPassword || payload.password || '';
-      const res = await apiClient.post('/customer/change-password', {
+      const res = await apiClient.put('/customer/password', {
         currentPassword,
         newPassword,
         oldPassword: currentPassword,

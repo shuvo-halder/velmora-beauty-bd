@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { UseFormRegister, FieldErrors, UseFormWatch } from 'react-hook-form';
 import { CheckoutFormData } from '../../types/checkout';
-import { CreditCard, Truck, Wallet, ShieldCheck } from 'lucide-react';
+import { CreditCard, Truck } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { storefrontApi } from '../../services/storefrontApi';
 
 interface PaymentStepProps {
   register: UseFormRegister<CheckoutFormData>;
@@ -11,17 +13,22 @@ interface PaymentStepProps {
 
 export const PaymentStep: React.FC<PaymentStepProps> = ({ register, watch }) => {
   const selectedPayment = watch('paymentMethod');
+  const { isAuthenticated } = useAuth();
+  const [sslAvailable, setSslAvailable] = useState(false);
+
+  useEffect(() => {
+    storefrontApi.getPaymentMethods().then(methods => setSslAvailable(methods.sslcommerz)).catch(() => setSslAvailable(false));
+  }, []);
 
   const methods = [
     { id: 'cod', name: 'Cash on Delivery', icon: Truck, description: 'Pay when you receive the package' },
-    { id: 'bkash', name: 'bKash', icon: Wallet, description: 'Pay securely using your bKash wallet' },
-    { id: 'nagad', name: 'Nagad', icon: Wallet, description: 'Fast and secure Nagad payment' },
-    { id: 'sslcommerz', name: 'SSLCommerz', icon: ShieldCheck, description: 'Cards, Netbanking & Mobile Wallets' },
-    { id: 'stripe', name: 'Credit / Debit Card', icon: CreditCard, description: 'International Credit or Debit Cards' },
+    ...(sslAvailable && isAuthenticated ? [{ id: 'sslcommerz', name: 'SSLCommerz', icon: CreditCard, description: 'Pay securely online' }] : []),
   ];
 
   return (
     <div className="space-y-2.5">
+      {!sslAvailable && <p className="text-xs text-muted">Online payment is temporarily unavailable.</p>}
+      {sslAvailable && !isAuthenticated && <p className="text-xs text-muted">Sign in to pay online.</p>}
       {methods.map((method) => {
         const Icon = method.icon;
         const isActive = selectedPayment === method.id;

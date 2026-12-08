@@ -103,8 +103,8 @@ export const RegisterPage: React.FC = () => {
         phone: data.phone,
       });
 
-      notifySuccess('Account Created!', 'Your account has been registered successfully.');
-      router.push(redirectTarget);
+      notifySuccess('Account Created!', 'Please verify your email before signing in.');
+      router.push('/login');
     } catch (err: any) {
       if (err?.errors && Array.isArray(err.errors)) {
         err.errors.forEach((e: any) => {

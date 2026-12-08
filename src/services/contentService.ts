@@ -146,13 +146,13 @@ export const contentService = {
       const unwrapped = unwrapApiResponse<any>(res);
 
       if (unwrapped.status === 'error') {
-        return { status: 'success', message: null, data: [] };
+        return { status: 'error', message: unwrapped.message || 'Failed to load FAQs', data: [] };
       }
 
       const list = Array.isArray(unwrapped.data) ? unwrapped.data : (unwrapped.data?.faqs || []);
       return { status: 'success', message: null, data: list };
-    } catch {
-      return { status: 'success', message: null, data: [] };
+    } catch (err: any) {
+      return { status: 'error', message: extractApiError(err, 'Failed to load FAQs').message, data: [] };
     }
   },
 

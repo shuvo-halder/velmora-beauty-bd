@@ -131,10 +131,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         throw new Error(res.message || 'Login failed. Please check your credentials.');
       }
       queryClient.removeQueries({ queryKey: ['customer'] });
-      setCustomer(res.data.customer);
+      if (res.data.accessToken) setCustomer(res.data.customer);
       queryClient.invalidateQueries({ queryKey: ['customer'] });
       queryClient.invalidateQueries({ queryKey: ['cart'] });
-      customerService.claimGuestOrders().catch(() => {});
+      if (res.data.accessToken) customerService.claimGuestOrders().catch(() => {});
       return res.data;
     } catch (err: any) {
       setCustomer(null);
@@ -155,10 +155,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         throw new Error(res.message || 'Registration failed. Please try again.');
       }
       queryClient.removeQueries({ queryKey: ['customer'] });
-      setCustomer(res.data.customer);
+      if (res.data.accessToken) setCustomer(res.data.customer);
       queryClient.invalidateQueries({ queryKey: ['customer'] });
       queryClient.invalidateQueries({ queryKey: ['cart'] });
-      customerService.claimGuestOrders().catch(() => {});
+      if (res.data.accessToken) customerService.claimGuestOrders().catch(() => {});
       return res.data;
     } catch (err: any) {
       throw err;

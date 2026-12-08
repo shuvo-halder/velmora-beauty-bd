@@ -71,10 +71,10 @@ const DEFAULT_FILTERS: ProductFilterState = {
   categorySlug: null,
   brandSlugs: [],
   minPrice: 0,
-  maxPrice: 1000,
+  maxPrice: 100000,
   ratingMin: 0,
   inStockOnly: false,
-  sortBy: 'featured',
+  sortBy: 'newest',
   page: 1,
   pageSize: 12,
 };
@@ -97,6 +97,7 @@ interface StorefrontContextType {
   // Wishlist & Recently Viewed
   wishlist: string[]; // product IDs
   toggleWishlist: (productOrId: string | Product) => void;
+  refreshWishlist: () => Promise<Product[]>;
   isInWishlist: (productId: string) => boolean;
   recentlyViewed: string[];
   trackRecentlyViewed: (productId: string) => void;
@@ -142,11 +143,12 @@ interface StorefrontContextType {
 
 const StorefrontContext = createContext<StorefrontContextType | undefined>(undefined);
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useSettings } from './SettingsContext';
 
 export const StorefrontProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const router = useRouter();
+  const pathname = usePathname();
   const { settings: publicSettings } = useSettings();
   const [currentView, setCurrentView] = useState<AppView>('home');
   const [viewParams, setViewParams] = useState<ViewParams>({});
@@ -165,6 +167,33 @@ export const StorefrontProvider: React.FC<{ children: ReactNode }> = ({ children
       return [];
     }
   });
+
+  const refreshWishlist = async (): Promise<Product[]> => {
+    const accessToken = tokenStorage.getAccessToken();
+    if (!accessToken) return [];
+    let guestIds: string[] = [];
+    try {
+      const stored = JSON.parse(localStorage.getItem('vyzobd_wishlist') || '[]');
+      if (Array.isArray(stored)) guestIds = stored.filter((id): id is string => typeof id === 'string');
+    } catch {}
+    if (guestIds.length) {
+      const results = await Promise.allSettled(guestIds.map(id => storefrontApi.addToWishlist(id)));
+      const failedIds = guestIds.filter((_, index) => results[index].status === 'rejected');
+      if (failedIds.length) localStorage.setItem('vyzobd_wishlist', JSON.stringify(failedIds));
+      else localStorage.removeItem('vyzobd_wishlist');
+    }
+    const products = await storefrontApi.getWishlist();
+    if (tokenStorage.getAccessToken() === accessToken) setWishlist(products.map(product => product.id));
+    return products;
+  };
+
+  useEffect(() => {
+    if (tokenStorage.hasAccessToken()) refreshWishlist().catch(() => {});
+    else {
+      try { setWishlist(JSON.parse(localStorage.getItem('vyzobd_wishlist') || '[]')); }
+      catch { setWishlist([]); }
+    }
+  }, [pathname]);
 
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>(() => {
     if (typeof window === 'undefined') return [];
@@ -501,15 +530,25 @@ export const StorefrontProvider: React.FC<{ children: ReactNode }> = ({ children
   }, []);
 
   // Wishlist
-  const toggleWishlist = (productOrId: string | Product) => {
+  const toggleWishlist = async (productOrId: string | Product) => {
     const productId = typeof productOrId === 'string' ? productOrId : productOrId.id;
     const productName = typeof productOrId === 'string' ? 'Product' : productOrId.name;
     const productImage = typeof productOrId === 'string' ? undefined : (productOrId.images?.[0] || undefined);
 
+    const exists = wishlist.includes(productId);
+    try {
+      if (tokenStorage.hasAccessToken()) {
+        if (exists) await storefrontApi.removeFromWishlist(productId);
+        else await storefrontApi.addToWishlist(productId);
+      }
+    } catch (error) {
+      notifyError(error, 'Wishlist update failed');
+      return;
+    }
+
     setWishlist(prev => {
-      const exists = prev.includes(productId);
       const updated = exists ? prev.filter(id => id !== productId) : [...prev, productId];
-      if (typeof window !== 'undefined') {
+      if (typeof window !== 'undefined' && !tokenStorage.hasAccessToken()) {
         localStorage.setItem('vyzobd_wishlist', JSON.stringify(updated));
       }
       
@@ -599,6 +638,7 @@ export const StorefrontProvider: React.FC<{ children: ReactNode }> = ({ children
     setIsCartOpen,
     wishlist,
     toggleWishlist,
+    refreshWishlist,
     isInWishlist,
     recentlyViewed,
     trackRecentlyViewed,

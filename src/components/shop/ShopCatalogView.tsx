@@ -102,7 +102,7 @@ export const ShopCatalogView: React.FC = () => {
         if (!isNaN(min)) urlFilters.minPrice = min;
       }
       if (params.has('maxPrice')) {
-        const max = parseFloat(parseFloat(params.get('maxPrice') || '1000').toFixed(2));
+        const max = parseFloat(parseFloat(params.get('maxPrice') || '100000').toFixed(2));
         if (!isNaN(max)) urlFilters.maxPrice = max;
       }
       if (params.has('inStock') || params.has('inStockOnly')) {
@@ -110,7 +110,7 @@ export const ShopCatalogView: React.FC = () => {
       }
       if (params.has('sort') || params.has('sortBy') || params.has('deals')) {
         if (params.get('deals') === 'true') {
-          urlFilters.sortBy = 'featured';
+          urlFilters.sortBy = 'newest';
         } else {
           const sortVal = (params.get('sort') || params.get('sortBy')) as any;
           urlFilters.sortBy = sortVal;
@@ -135,9 +135,9 @@ export const ShopCatalogView: React.FC = () => {
       if (f.categorySlug && !window.location.pathname.startsWith('/categories/')) params.set('category', f.categorySlug);
       if (f.brandSlugs.length > 0 && !window.location.pathname.startsWith('/brands/')) params.set('brand', f.brandSlugs.join(','));
       if (f.minPrice > 0) params.set('minPrice', f.minPrice.toString());
-      if (f.maxPrice < 1000) params.set('maxPrice', f.maxPrice.toString());
+      if (f.maxPrice < 100000) params.set('maxPrice', f.maxPrice.toString());
       if (f.inStockOnly) params.set('inStock', 'true');
-      if (f.sortBy !== 'featured') params.set('sort', f.sortBy);
+      if (f.sortBy !== 'newest') params.set('sort', f.sortBy);
       if (f.searchQuery) params.set('q', f.searchQuery);
 
       const queryString = params.toString();
@@ -287,7 +287,7 @@ export const ShopCatalogView: React.FC = () => {
         </div>
 
         {/* Active Filters Bar */}
-        {(filters.categorySlug || filters.brandSlugs.length > 0 || filters.searchQuery || filters.minPrice > 0 || filters.maxPrice < 1000 || filters.ratingMin > 0 || filters.inStockOnly) && (
+        {(filters.categorySlug || filters.brandSlugs.length > 0 || filters.searchQuery || filters.minPrice > 0 || filters.maxPrice < 100000 || filters.ratingMin > 0 || filters.inStockOnly) && (
           <div className="mb-6 flex flex-wrap items-center gap-2 bg-white p-3.5 border border-champagne/50 rounded-xl shadow-xs">
             <span className="text-xs font-bold text-muted uppercase tracking-wider mr-1">
               Active Filters:
@@ -323,10 +323,10 @@ export const ShopCatalogView: React.FC = () => {
               </span>
             ))}
 
-            {(filters.minPrice > 0 || filters.maxPrice < 1000) && (
+            {(filters.minPrice > 0 || filters.maxPrice < 100000) && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-sage/30 border border-primary/20 text-primary text-xs font-semibold rounded-full">
-                Price: ${filters.minPrice} - ${filters.maxPrice}
-                <button onClick={() => setFilters(prev => ({ ...prev, minPrice: 0, maxPrice: 1000, page: 1 }))} className="hover:text-primary-hover cursor-pointer">
+                Price: ${filters.minPrice} - ${filters.maxPrice < 100000 ? filters.maxPrice : 'Any'}
+                <button onClick={() => setFilters(prev => ({ ...prev, minPrice: 0, maxPrice: 100000, page: 1 }))} className="hover:text-primary-hover cursor-pointer">
                   <X size={12} />
                 </button>
               </span>
@@ -382,14 +382,12 @@ export const ShopCatalogView: React.FC = () => {
                 onChange={(e) => setFilters(prev => ({ ...prev, sortBy: e.target.value as any, page: 1 }))}
                 className="appearance-none bg-bg-alt/50 border border-champagne/50 hover:border-ink py-2 pl-3.5 pr-8 text-xs font-semibold text-ink rounded-lg focus:outline-none focus:border-primary cursor-pointer"
               >
-                <option value="featured">Featured / Best Sellers</option>
                 <option value="newest">Newest Releases</option>
                 <option value="oldest">Oldest Catalog Items</option>
                 <option value="price_asc">Price: Low to High</option>
                 <option value="price_desc">Price: High to Low</option>
                 <option value="name_asc">Name: A to Z</option>
                 <option value="name_desc">Name: Z to A</option>
-                <option value="rating">Highest Customer Rating</option>
               </select>
               <ChevronDown size={14} className="text-taupe absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>

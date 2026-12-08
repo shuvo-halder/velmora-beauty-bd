@@ -220,8 +220,7 @@ export const authService = {
       const formattedPhone = formatBDPhoneE164(payload.phone);
       const body: any = {
         phone: formattedPhone,
-        code: payload.code.trim(),
-        type: 'register',
+        otp: payload.code.trim(),
         firstName: payload.firstName.trim(),
         lastName: payload.lastName.trim()
       };
@@ -230,16 +229,7 @@ export const authService = {
         body.password = payload.password;
       }
 
-      let res: any;
-      try {
-        res = await apiClient.post('/auth/mobile/verify-otp', body);
-      } catch (err: any) {
-        if (err.response?.status === 404) {
-          res = await apiClient.post('/auth/verify-mobile-register', body);
-        } else {
-          throw err;
-        }
-      }
+      const res = await apiClient.post('/auth/verify-mobile-registration', body);
 
       const unwrapped = unwrapApiResponse<any>(res);
       if (unwrapped.status === 'error') {
@@ -338,23 +328,10 @@ export const authService = {
       const formattedPhone = formatBDPhoneE164(payload.phone);
       const body = {
         phone: formattedPhone,
-        code: payload.code.trim(),
-        type: 'login'
+        otp: payload.code.trim()
       };
 
-      let res: any;
-      try {
-        res = await apiClient.post('/auth/mobile/verify-otp', body);
-      } catch (err: any) {
-        if (err.response?.status === 404) {
-          res = await apiClient.post('/auth/verify-mobile-login', {
-            phone: formattedPhone,
-            code: payload.code.trim()
-          });
-        } else {
-          throw err;
-        }
-      }
+      const res = await apiClient.post('/auth/verify-mobile-login', body);
 
       const unwrapped = unwrapApiResponse<any>(res);
       if (unwrapped.status === 'error') {

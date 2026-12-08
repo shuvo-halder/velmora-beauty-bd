@@ -9,21 +9,28 @@ export const wishlistService = {
       const unwrapped = unwrapApiResponse<any>(res);
 
       if (unwrapped.status === 'error') {
-        return { status: 'success', message: null, data: [] };
+        return { status: 'error', message: unwrapped.message || 'Failed to load wishlist', data: [] };
       }
 
-      const rawList = Array.isArray(unwrapped.data) ? unwrapped.data : (unwrapped.data?.items || unwrapped.data?.products || []);
-      const products = rawList.map((item: any) => normalizeProduct(item.product || item));
+      const rawList = Array.isArray(unwrapped.data) ? unwrapped.data : (unwrapped.data?.wishlist?.items || unwrapped.data?.items || unwrapped.data?.products || []);
+      const products = rawList.map((item: any) => {
+        const product = item.product || item;
+        const variantStock = (product.variants || []).reduce((sum: number, variant: any) => sum + (variant.inventories || []).reduce((quantity: number, inventory: any) => quantity + Number(inventory.quantityAvailable || 0), 0), 0);
+        return normalizeProduct({
+          ...product,
+          stock: product.trackInventory === false ? 10 : ((product.inventory?.quantityAvailable || 0) + variantStock),
+        });
+      });
       return { status: 'success', message: null, data: products };
-    } catch {
-      return { status: 'success', message: null, data: [] };
+    } catch (err: any) {
+      return { status: 'error', message: extractApiError(err, 'Failed to load wishlist').message, data: [] };
     }
   },
 
   // POST /wishlist
   addToWishlist: async (productId: string): Promise<ApiResponse<boolean>> => {
     try {
-      const res = await apiClient.post('/wishlist', { productId });
+      const res = await apiClient.post(`/wishlist/${encodeURIComponent(productId)}`);
       const unwrapped = unwrapApiResponse<any>(res);
       return { status: unwrapped.status, data: unwrapped.status === 'success', message: unwrapped.message || null };
     } catch (err: any) {

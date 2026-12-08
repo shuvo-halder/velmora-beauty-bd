@@ -12,7 +12,7 @@ import { useCart } from '../../hooks/useCart';
 import { Product } from '../../types/storefront';
 
 export const WishlistPage: React.FC = () => {
-  const { navigateTo, addToast, publicSettings } = useStorefront();
+  const { navigateTo, addToast, publicSettings, refreshWishlist } = useStorefront();
   const { addToCart } = useCart();
   const [items, setItems] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -32,7 +32,7 @@ export const WishlistPage: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await storefrontApi.getWishlist();
+      const data = await refreshWishlist();
       setItems(data);
     } catch (err: any) {
       setError(err?.message || 'Failed to load wishlist items.');
@@ -48,6 +48,7 @@ export const WishlistPage: React.FC = () => {
   const handleRemove = async (productId: string) => {
     try {
       await storefrontApi.removeFromWishlist(productId);
+      await refreshWishlist();
       setItems(prev => prev.filter(item => item.id !== productId));
       addToast({
         title: 'Item Removed',

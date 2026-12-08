@@ -39,7 +39,7 @@ export const ProductFilterSidebar: React.FC<FilterSidebarProps> = ({ onCloseMobi
   };
 
   const handleMaxPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = Number(e.target.value);
+    const val = e.target.value === '' ? 100000 : Number(e.target.value);
     setFilters(prev => ({ ...prev, maxPrice: val, page: 1 }));
   };
 
@@ -171,7 +171,7 @@ export const ProductFilterSidebar: React.FC<FilterSidebarProps> = ({ onCloseMobi
         <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-muted">
           <span>Price Range</span>
           <span className="text-primary font-mono font-bold text-xs">
-            {formatPrice(filters.minPrice)} - {formatPrice(filters.maxPrice)}
+            {formatPrice(filters.minPrice)} - {filters.maxPrice >= 100000 ? 'Any' : formatPrice(filters.maxPrice)}
           </span>
         </div>
 
@@ -192,8 +192,9 @@ export const ProductFilterSidebar: React.FC<FilterSidebarProps> = ({ onCloseMobi
             <input
               type="number"
               min={filters.minPrice}
-              max={2000}
-              value={filters.maxPrice}
+              max={100000}
+              value={filters.maxPrice >= 100000 ? '' : filters.maxPrice}
+              placeholder="Any"
               onChange={handleMaxPriceChange}
               className="w-full py-1.5 px-2 bg-white border border-champagne/50 rounded-lg text-xs font-mono font-semibold text-ink focus:outline-none focus:border-primary"
             />
@@ -203,8 +204,8 @@ export const ProductFilterSidebar: React.FC<FilterSidebarProps> = ({ onCloseMobi
         <input
           type="range"
           min={0}
-          max={1000}
-          step={25}
+          max={100000}
+          step={1000}
           value={filters.maxPrice}
           onChange={handleMaxPriceChange}
           className="w-full accent-primary cursor-pointer"

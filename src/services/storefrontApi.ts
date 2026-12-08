@@ -74,6 +74,7 @@ export const storefrontApi = {
 
   getFAQs: async (): Promise<any[]> => {
     const res = await contentService.getFAQs();
+    if (res.status === 'error') throw new Error(res.message || 'Failed to load FAQs');
     return res.data || [];
   },
 
@@ -232,16 +233,19 @@ export const storefrontApi = {
   // WISHLIST
   getWishlist: async (): Promise<Product[]> => {
     const res = await wishlistService.getWishlist();
+    if (res.status === 'error') throw new Error(res.message || 'Failed to load wishlist');
     return res.data || [];
   },
 
   addToWishlist: async (productId: string): Promise<boolean> => {
     const res = await wishlistService.addToWishlist(productId);
+    if (res.status === 'error') throw new Error(res.message || 'Failed to add to wishlist');
     return Boolean(res.data);
   },
 
   removeFromWishlist: async (productId: string): Promise<boolean> => {
     const res = await wishlistService.removeFromWishlist(productId);
+    if (res.status === 'error') throw new Error(res.message || 'Failed to remove from wishlist');
     return Boolean(res.data);
   },
 
@@ -375,13 +379,17 @@ export const storefrontApi = {
   },
 
   // PAYMENT
+  getPaymentMethods: paymentService.getMethods,
+  getOrderPayments: paymentService.getOrderPayments,
   initiatePayment: async (orderId: string, method: string) => {
     const res = await paymentService.initiatePayment(orderId, method);
+    if (res.status === 'error') throw new Error(res.message || 'Payment initiation failed');
     return res.data;
   },
 
   verifyPayment: async (transactionId: string) => {
     const res = await paymentService.verifyPayment(transactionId, 'gateway');
+    if (res.status === 'error') throw new Error(res.message || 'Payment verification failed');
     return res.data;
   },
 

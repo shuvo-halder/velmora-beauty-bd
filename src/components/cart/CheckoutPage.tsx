@@ -317,6 +317,10 @@ export const CheckoutPage: React.FC = () => {
 
   const onPlaceOrder: SubmitHandler<CheckoutFormData> = async (data) => {
     if (isSubmitting) return; // Prevent double submission
+    if (data.paymentMethod !== 'cod' && (data.paymentMethod !== 'sslcommerz' || !user)) {
+      setServerError('Please sign in to pay with SSLCommerz or select Cash on Delivery.');
+      return;
+    }
     setIsSubmitting(true);
     setServerError(null);
 
@@ -384,13 +388,19 @@ export const CheckoutPage: React.FC = () => {
         console.error('Failed to clear cart after checkout', err);
       }
       
-      const isCod = data.paymentMethod === 'cod';
-
-      if (isCod) {
-        navigateTo('order-confirmation', { confirmedOrder: createdOrder, orderId: createdOrder.id });
-      } else {
-        navigateTo('checkout-gateway', { orderId: createdOrder.id, method: data.paymentMethod });
+      if (data.paymentMethod === 'sslcommerz') {
+        try {
+          const payment = await storefrontApi.initiatePayment(createdOrder.id, 'sslcommerz');
+          if (!payment?.paymentUrl) throw new Error('SSLCommerz did not provide a payment page.');
+          sessionStorage.setItem('pending_ssl_order', createdOrder.id);
+          window.location.assign(payment.paymentUrl);
+        } catch (paymentError) {
+          notifyError(paymentError, 'Payment could not start', 'Your order was created but remains unpaid. You can retry payment on the next page.');
+          window.location.assign(`/checkout/payment-result?orderId=${encodeURIComponent(createdOrder.id)}`);
+        }
+        return;
       }
+      navigateTo('order-confirmation', { confirmedOrder: createdOrder, orderId: createdOrder.id });
     } catch (err: any) {
       setServerError(err.message || 'An error occurred while placing your order. Please check all required fields and try again.');
       window.scrollTo({ top: 0, behavior: 'smooth' });

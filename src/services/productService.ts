@@ -1,6 +1,5 @@
 import { apiClient, unwrapApiResponse, normalizeProduct, extractApiError, ApiResponse } from '../lib/api';
 import { Product, ProductFilterState } from '../types/storefront';
-import { smartFilterAndRankProducts } from '../lib/searchUtils';
 
 export { normalizeProduct };
 
@@ -9,14 +8,13 @@ export const productService = {
   getProducts: async (filters?: Partial<ProductFilterState>): Promise<ApiResponse<{ products: Product[]; total: number }>> => {
     try {
       const params: Record<string, any> = {};
-      const hasSearchQuery = Boolean(filters?.searchQuery && filters.searchQuery.trim().length > 0);
 
       if (filters) {
         if (filters.searchQuery) params.q = filters.searchQuery;
         if (filters.categorySlug) params.category = filters.categorySlug;
         if (filters.brandSlugs && filters.brandSlugs.length > 0) params.brand = filters.brandSlugs.join(',');
-        if (filters.minPrice !== undefined && filters.minPrice > 0) params.minPrice = filters.minPrice;
-        if (filters.maxPrice !== undefined && filters.maxPrice < 100000) params.maxPrice = filters.maxPrice;
+        if (filters.minPrice !== undefined && filters.minPrice > 0) params.min_price = filters.minPrice;
+        if (filters.maxPrice !== undefined && filters.maxPrice < 100000) params.max_price = filters.maxPrice;
         if (filters.ratingMin !== undefined && filters.ratingMin > 0) params.minRating = filters.ratingMin;
         if (filters.inStockOnly) params.inStock = true;
         if (filters.sortBy) {
@@ -30,10 +28,7 @@ export const productService = {
           // Omit unsupported sort params like 'featured', 'bestsellers', 'rating' to allow default backend ordering without 400 error
         }
         if (filters.page) params.page = filters.page;
-        // If searchQuery is present, fetch more candidates so client-side smart ranking has full view
-        if (hasSearchQuery) {
-          params.limit = 100;
-        } else if (filters.pageSize) {
+        if (filters.pageSize) {
           params.limit = filters.pageSize;
         }
       }
@@ -50,7 +45,7 @@ export const productService = {
 
       if (Array.isArray(unwrapped.data)) {
         rawList = unwrapped.data;
-        totalCount = unwrapped.pagination?.total || rawList.length;
+        totalCount = res.data?.meta?.total ?? unwrapped.pagination?.total ?? rawList.length;
       } else if (unwrapped.data && Array.isArray(unwrapped.data.items)) {
         rawList = unwrapped.data.items;
         totalCount = unwrapped.pagination?.total ?? unwrapped.data.total ?? rawList.length;
@@ -64,40 +59,13 @@ export const productService = {
         }
       }
 
-      let products = rawList.map(normalizeProduct);
-
-      // If search query is provided, apply smart partial matching and ranking
-      if (hasSearchQuery && filters?.searchQuery) {
-        const smartRes = smartFilterAndRankProducts(products, filters.searchQuery, {
-          category: filters.categorySlug,
-          brand: filters.brandSlugs,
-          minPrice: filters.minPrice,
-          maxPrice: filters.maxPrice,
-          inStock: filters.inStockOnly,
-          ratingMin: filters.ratingMin,
-          sort: filters.sortBy,
-          page: filters.page || 1,
-          pageSize: filters.pageSize || 12
-        });
-        products = smartRes.products;
-        totalCount = smartRes.total;
-      } else if (filters?.sortBy) {
-        // Apply client-side sorting for UI sort options not handled by backend
-        const s = String(filters.sortBy);
-        if (s === 'rating' || s === 'rating_desc') {
-          products.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-        } else if (s === 'featured') {
-          products.sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) || (b.rating || 0) - (a.rating || 0));
-        } else if (s === 'bestsellers') {
-          products.sort((a, b) => (b.isBestSeller ? 1 : 0) - (a.isBestSeller ? 1 : 0) || (b.reviewCount || 0) - (a.reviewCount || 0));
-        }
-      }
+      const products = rawList.map(normalizeProduct);
 
       return {
         status: 'success', 
         message: null, 
         data: { products, total: totalCount },
-        pagination: unwrapped.pagination
+        pagination: unwrapped.pagination || res.data?.meta
       };
     } catch (err: any) {
       const { message, errors } = extractApiError(err, 'Failed to fetch products');

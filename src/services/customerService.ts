@@ -35,6 +35,16 @@ import {
 } from '../types/customer';
 
 export const customerService = {
+  getRewards: async (): Promise<ApiResponse<any[]>> => {
+    try {
+      const res = await apiClient.get('/customer/rewards');
+      const unwrapped = unwrapApiResponse<any>(res);
+      return { ...unwrapped, data: unwrapped.data?.rewards || [] };
+    } catch (err: any) {
+      const { message, errors } = extractApiError(err, 'Failed to fetch customer rewards.');
+      return { status: 'error', message, errors, data: [] };
+    }
+  },
   /**
    * GET /customer/dashboard
    * Aggregated customer dashboard endpoint (metrics, recent orders, customer summary)

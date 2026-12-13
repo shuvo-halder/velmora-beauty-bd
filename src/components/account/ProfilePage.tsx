@@ -162,6 +162,15 @@ export const ProfilePage: React.FC = () => {
     staleTime: 60 * 1000,
   });
 
+  const { data: rewards = [] } = useQuery({
+    queryKey: ['customer', 'rewards'],
+    queryFn: async () => {
+      const res = await customerService.getRewards();
+      return res.status === 'success' ? (res.data || []) : [];
+    },
+    staleTime: 60 * 1000,
+  });
+
   // Fallback merged profile from AuthContext if query is settling
   const activeProfile: CustomerProfile = profileData || {
     id: activeUser?.id || '',
@@ -662,6 +671,21 @@ export const ProfilePage: React.FC = () => {
                 </div>
 
               </div>
+
+              {/* Password & Security Card */}
+              {rewards.length > 0 && (
+                <div className="pt-6 border-t border-champagne/40">
+                  <h3 className="text-sm font-bold text-ink mb-3">Your Reward Coupons</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {rewards.filter((reward: any) => reward.isActive && reward.usedCount < (reward.usageLimit || 1) && new Date(reward.validUntil) >= new Date()).map((reward: any) => (
+                      <div key={reward.id} className="rounded-lg border border-champagne/50 bg-amber-50/50 p-3">
+                        <div className="flex items-center justify-between gap-2"><span className="font-mono font-bold text-primary text-sm">{reward.code}</span><span className="text-[10px] text-gray-500">Valid until {new Date(reward.validUntil).toLocaleDateString()}</span></div>
+                        <p className="text-xs text-gray-600 mt-1">{reward.discountType === 'free_shipping' ? 'Free shipping' : `${reward.discountValue}${reward.discountType === 'percentage' ? '%' : ' BDT'} discount`}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Password & Security Card */}
               <div className="pt-6 border-t border-champagne/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-gray-50/80 rounded-xl border border-champagne/50/80">

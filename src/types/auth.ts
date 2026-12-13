@@ -22,9 +22,17 @@ export interface Customer {
 // ZOD VALIDATION SCHEMAS
 // ==========================================
 
+const strongPasswordSchema = z
+  .string()
+  .min(6, 'Password must be at least 6 characters')
+  .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
+  .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
+  .regex(/[0-9]/, 'Password must contain at least one number')
+  .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character');
+
 export const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: strongPasswordSchema,
   rememberMe: z.boolean().optional(),
 });
 
@@ -74,7 +82,7 @@ export const mobileRegisterVerifySchema = z.object({
   code: z.string().length(6, 'Verification code must be exactly 6 digits').regex(/^\d+$/, 'Code must contain digits only'),
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
-  password: z.string().min(6, 'Password must be at least 6 characters').optional().or(z.literal('')),
+  password: strongPasswordSchema.optional().or(z.literal('')),
 });
 
 export const forgotPasswordSchema = z.object({
@@ -82,7 +90,7 @@ export const forgotPasswordSchema = z.object({
 });
 
 export const resetPasswordSchema = z.object({
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: strongPasswordSchema,
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",

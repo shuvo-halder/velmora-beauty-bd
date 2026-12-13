@@ -112,8 +112,8 @@ export const ProfilePage: React.FC = () => {
       notifyError('Required', 'Please enter your current password.');
       return;
     }
-    if (!newPassword || newPassword.length < 6) {
-      notifyError('Invalid Password', 'New password must be at least 6 characters long.');
+    if (!newPassword || newPassword.length < 6 || !/[A-Z]/.test(newPassword) || !/[a-z]/.test(newPassword) || !/[0-9]/.test(newPassword) || !/[^A-Za-z0-9]/.test(newPassword)) {
+      notifyError('Invalid Password', 'Use at least 6 characters with uppercase, lowercase, number, and special character.');
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -776,7 +776,7 @@ export const ProfilePage: React.FC = () => {
                   required
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="At least 6 characters"
+                  placeholder="Aa1!xy (6+ characters)"
                   className="w-full px-3.5 py-2.5 rounded-lg border border-champagne/50 text-xs font-medium focus:outline-hidden focus:ring-1 focus:ring-primary focus:border-primary"
                 />
               </div>

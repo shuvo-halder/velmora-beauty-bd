@@ -54,6 +54,57 @@ export const ProfilePage: React.FC = () => {
   const [newPassword, setNewPassword] = useState<string>('');
   const [confirmPassword, setConfirmPassword] = useState<string>('');
   const [isChangingPassword, setIsChangingPassword] = useState<boolean>(false);
+  const [showPhoneModal, setShowPhoneModal] = useState<boolean>(false);
+  const [newPhone, setNewPhone] = useState<string>('');
+  const [phoneOtp, setPhoneOtp] = useState<string>('');
+  const [phoneStep, setPhoneStep] = useState<'phone' | 'otp'>('phone');
+  const [isPhoneSubmitting, setIsPhoneSubmitting] = useState<boolean>(false);
+
+  const resetPhoneModal = () => {
+    setShowPhoneModal(false);
+    setNewPhone('');
+    setPhoneOtp('');
+    setPhoneStep('phone');
+  };
+
+  const handleRequestPhoneChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^((01[3-9]\d{8})|(\+8801[3-9]\d{8}))$/.test(newPhone.trim())) {
+      notifyError('Invalid phone number', 'Enter a valid Bangladesh mobile number.');
+      return;
+    }
+    setIsPhoneSubmitting(true);
+    const res = await customerService.requestPhoneChange(newPhone.trim());
+    setIsPhoneSubmitting(false);
+    if (res.status === 'error') {
+      notifyError('Phone verification failed', res.message || 'Could not send verification code.');
+      return;
+    }
+    setPhoneStep('otp');
+    notifySuccess('Verification code sent', 'Check your account email for the 6-digit code.');
+  };
+
+  const handleVerifyPhoneChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(phoneOtp)) {
+      notifyError('Invalid code', 'Enter the 6-digit verification code.');
+      return;
+    }
+    setIsPhoneSubmitting(true);
+    const res = await customerService.verifyPhoneChange(newPhone.trim(), phoneOtp);
+    setIsPhoneSubmitting(false);
+    if (res.status === 'error') {
+      notifyError('Verification failed', res.message || 'Could not verify phone number.');
+      return;
+    }
+    if (res.data?.profile) {
+      syncCustomerProfile(res.data.profile);
+      queryClient.setQueryData(['customer', 'profile'], res.data.profile);
+    }
+    await refetch();
+    notifySuccess('Phone number updated', 'Your phone number has been verified successfully.');
+    resetPhoneModal();
+  };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -557,15 +608,13 @@ export const ProfilePage: React.FC = () => {
                   </p>
                 </div>
 
-                {/* Phone changes require the dedicated verification flow. */}
+                {/* Phone changes use email verification until SMS integration is enabled. */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="block text-xs font-semibold text-gray-700">
                       Phone Number
                     </label>
-                    <span className="text-[10px] text-gray-400 flex items-center gap-1 font-medium">
-                      <Lock size={11} /> Read-only
-                    </span>
+                    <button type="button" onClick={() => { setNewPhone(activeProfile.phone || ''); setShowPhoneModal(true); }} className="text-[10px] text-primary font-semibold hover:underline">Change</button>
                   </div>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
@@ -587,7 +636,7 @@ export const ProfilePage: React.FC = () => {
                     <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.phone.message}</p>
                   )}
                   <p className="text-[11px] text-gray-400 mt-1 font-medium">
-                    Contact support to change your verified mobile number.
+                    A verification code will be sent to your account email before this number is changed.
                   </p>
                 </div>
 
@@ -773,6 +822,32 @@ export const ProfilePage: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {showPhoneModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-champagne/40 relative">
+            <button type="button" onClick={resetPhoneModal} className="absolute top-4 right-4 p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100"><X size={18} /></button>
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-10 h-10 rounded-xl bg-red-50 text-primary flex items-center justify-center"><Phone size={20} /></div>
+              <div><h3 className="text-base font-bold text-ink">Change Phone Number</h3><p className="text-xs text-gray-500">Verify the change using your account email.</p></div>
+            </div>
+            {phoneStep === 'phone' ? (
+              <form onSubmit={handleRequestPhoneChange} className="space-y-4">
+                <label className="block text-xs font-semibold text-gray-700">New phone number</label>
+                <input value={newPhone} onChange={(e) => setNewPhone(e.target.value)} inputMode="tel" placeholder="01700000000" className="w-full px-3.5 py-2.5 rounded-lg border border-champagne/50 text-sm focus:outline-hidden focus:ring-1 focus:ring-primary" />
+                <button type="submit" disabled={isPhoneSubmitting} className="btn-primary w-full inline-flex justify-center items-center gap-2 text-xs font-semibold px-4 py-2.5 disabled:opacity-50">{isPhoneSubmitting ? <Loader2 size={14} className="animate-spin" /> : null}{isPhoneSubmitting ? 'Sending...' : 'Send verification code'}</button>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifyPhoneChange} className="space-y-4">
+                <p className="text-xs text-gray-600">Enter the 6-digit code sent to your account email.</p>
+                <input value={phoneOtp} onChange={(e) => setPhoneOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" maxLength={6} placeholder="000000" className="w-full px-3.5 py-2.5 rounded-lg border border-champagne/50 text-center tracking-[0.4em] text-lg font-bold focus:outline-hidden focus:ring-1 focus:ring-primary" />
+                <button type="submit" disabled={isPhoneSubmitting} className="btn-primary w-full inline-flex justify-center items-center gap-2 text-xs font-semibold px-4 py-2.5 disabled:opacity-50">{isPhoneSubmitting ? <Loader2 size={14} className="animate-spin" /> : null}{isPhoneSubmitting ? 'Verifying...' : 'Verify and update phone'}</button>
+                <button type="button" onClick={() => setPhoneStep('phone')} className="w-full text-xs text-gray-500 hover:text-ink">Use a different number</button>
+              </form>
+            )}
           </div>
         </div>
       )}

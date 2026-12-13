@@ -24,7 +24,7 @@ export interface Customer {
 
 export const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
   rememberMe: z.boolean().optional(),
 });
 
@@ -36,7 +36,7 @@ export const registerSchema = z.object({
     (val) => isValidBDPhone(val),
     'Please enter a valid Bangladesh mobile number (e.g. 01700000000)'
   ),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
   confirmPassword: z.string(),
   agreeTerms: z.boolean().refine((val) => val === true, 'You must agree to the Terms of Service & Privacy Policy'),
 }).refine((data) => data.password === data.confirmPassword, {
@@ -74,7 +74,7 @@ export const mobileRegisterVerifySchema = z.object({
   code: z.string().length(6, 'Verification code must be exactly 6 digits').regex(/^\d+$/, 'Code must contain digits only'),
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
-  password: z.string().min(8, 'Password must be at least 8 characters').optional().or(z.literal('')),
+  password: z.string().min(6, 'Password must be at least 6 characters').optional().or(z.literal('')),
 });
 
 export const forgotPasswordSchema = z.object({
@@ -82,7 +82,7 @@ export const forgotPasswordSchema = z.object({
 });
 
 export const resetPasswordSchema = z.object({
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",

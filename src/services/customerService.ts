@@ -149,6 +149,29 @@ export const customerService = {
     }
   },
 
+  requestPhoneChange: async (newPhone: string): Promise<ApiResponse<any>> => {
+    try {
+      const res = await apiClient.post('/customer/mobile', { newPhone });
+      return unwrapApiResponse<any>(res);
+    } catch (err: any) {
+      const { message, errors } = extractApiError(err, 'Failed to send phone verification code.');
+      return { status: 'error', message, errors, data: null as any };
+    }
+  },
+
+  verifyPhoneChange: async (newPhone: string, otp: string): Promise<ApiResponse<CustomerProfileData>> => {
+    try {
+      const res = await apiClient.post('/customer/verify-mobile-change', { newPhone, otp });
+      const unwrapped = unwrapApiResponse<any>(res);
+      const rawData = unwrapped.data || {};
+      const profile = rawData.profile || rawData.customer || rawData;
+      return { ...unwrapped, data: { profile } };
+    } catch (err: any) {
+      const { message, errors } = extractApiError(err, 'Failed to verify phone number.');
+      return { status: 'error', message, errors, data: null as any };
+    }
+  },
+
   /**
    * POST /customer/change-password
    * Updates customer account password

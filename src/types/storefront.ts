@@ -477,6 +477,25 @@ export interface CMSPage {
   metaDescription?: string;
 }
 
+export type LandingPageBlock =
+  | { id?: string; type: 'hero'; title?: string; subtitle?: string; bgType?: 'light' | 'dark' | 'gradient'; ctaText?: string; ctaUrl?: string; imageUrl?: string }
+  | { id?: string; type: 'text'; heading?: string; body?: string; align?: 'left' | 'center' | 'right' }
+  | { id?: string; type: 'image'; url?: string; alt?: string; caption?: string; aspectRatio?: '16:9' | '4:3' | 'square' | 'auto' }
+  | { id?: string; type: 'cta'; title?: string; description?: string; buttonText?: string; buttonLink?: string; theme?: 'primary' | 'secondary' | 'dark' }
+  | { id?: string; type: 'features'; title?: string; description?: string; items?: Array<{ id?: string; title?: string; description?: string; iconName?: string }> }
+  | { id?: string; type: 'faq'; title?: string; description?: string; items?: Array<{ id?: string; question?: string; answer?: string }> };
+
+export interface LandingPage {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+  content: string;
+  seoMetadata?: { title?: string; description?: string; [key: string]: unknown } | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface Banner {
   id: string;
   badge?: string;

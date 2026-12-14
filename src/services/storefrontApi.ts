@@ -44,6 +44,7 @@ import {
   ReviewEligibilityResponse,
   ReviewSubmissionPayload,
   FeaturedReview
+  ,LandingPage
 } from '../types/storefront';
 
 export const storefrontApi = {
@@ -95,6 +96,11 @@ export const storefrontApi = {
 
   getCMSPageBySlug: async (slug: string): Promise<CMSPage | null> => {
     const res = await contentService.getPageBySlug(slug);
+    return res.data;
+  },
+
+  getLandingPageBySlug: async (slug: string): Promise<LandingPage | null> => {
+    const res = await contentService.getLandingPageBySlug(slug);
     return res.data;
   },
 

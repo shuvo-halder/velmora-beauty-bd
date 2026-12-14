@@ -542,6 +542,32 @@ export async function getCMSPageMetadata(slug: string): Promise<Metadata> {
   }
 }
 
+export async function getLandingPageMetadata(slug: string): Promise<Metadata> {
+  const settings = await getPublicSiteSettings();
+  const siteName = getSiteName(settings);
+  const favicon = getFaviconUrl(settings);
+  const canonical = getSiteUrl() ? `${getSiteUrl()}/landing-pages/${encodeURIComponent(slug)}` : undefined;
+
+  try {
+    const page = await storefrontApi.getLandingPageBySlug(slug);
+    if (!page) {
+      return { title: 'Page Not Found', description: `The requested page could not be found on ${siteName}.`, icons: { icon: favicon } };
+    }
+    const title = page.seoMetadata?.title || page.name;
+    const description = page.seoMetadata?.description || `${page.name} at ${siteName}.`;
+    return {
+      title,
+      description,
+      icons: { icon: favicon, shortcut: favicon, apple: favicon },
+      openGraph: { title, description, ...(canonical ? { url: canonical } : {}), siteName, type: 'website' },
+      twitter: { card: 'summary_large_image', title, description },
+      ...(canonical ? { alternates: { canonical } } : {}),
+    };
+  } catch {
+    return { title: 'Page Not Found', description: `The requested page could not be found on ${siteName}.`, icons: { icon: favicon } };
+  }
+}
+
 /**
  * 8. Search Page Metadata
  */

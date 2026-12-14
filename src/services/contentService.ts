@@ -1,5 +1,5 @@
 import { apiClient, unwrapApiResponse, extractApiError, ApiResponse } from '../lib/api';
-import { Banner, BlogArticle, CMSPage } from '../types/storefront';
+import { Banner, BlogArticle, CMSPage, LandingPage } from '../types/storefront';
 
 let cachedBanners: Banner[] | null = null;
 let cachedBannersTimestamp = 0;
@@ -278,6 +278,23 @@ export const contentService = {
       return {
         status: 'error', message, errors, data: null as any
       };
+    }
+  },
+
+  // GET /landing-pages/:slug (published pages only)
+  getLandingPageBySlug: async (slug: string): Promise<ApiResponse<LandingPage>> => {
+    try {
+      const res = await apiClient.get(`/landing-pages/${encodeURIComponent(slug)}`);
+      const unwrapped = unwrapApiResponse<any>(res);
+
+      if (unwrapped.status === 'error' || !unwrapped.data) {
+        return { status: 'error', message: unwrapped.message || 'Landing page not found', data: null as any };
+      }
+
+      return { status: 'success', message: null, data: unwrapped.data as LandingPage };
+    } catch (err: any) {
+      const { message, errors } = extractApiError(err, `Failed to fetch landing page '${slug}'`);
+      return { status: 'error', message, errors, data: null as any };
     }
   }
 };

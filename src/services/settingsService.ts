@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS: PublicSettings = {
   },
   tax: {
     taxEnabled: true,
-    taxRate: 0.10,
+    taxRate: 0,
     pricesIncludeTax: false
   },
   general: {
@@ -44,7 +44,7 @@ export const DEFAULT_SETTINGS: PublicSettings = {
   faviconUrl: '',
   currency: 'BDT',
   currencySymbol: '৳',
-  freeShippingThreshold: 3000,
+  freeShippingThreshold: 2000,
   supportEmail: '',
   supportPhone: ''
 };
